@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarPrice | Prediksi Harga</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container { 
+            background: white; 
+            width: 100%;
+            max-width: 500px; /* Diperkecil dari 600px */
+            padding: 25px; /* Padding diperkecil */
+            border-radius: 15px; 
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.2); 
+        }
+
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-bottom: 20px; 
+            font-size: 1.5rem; /* Ukuran judul diperkecil */
+            font-weight: 600;
+        }
+
+        h2 span { color: #667eea; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px; /* Jarak antar kolom diperkecil */
+        }
+
+        label {
+            font-size: 0.75rem; /* Font label diperkecil */
+            color: #666;
+            margin-bottom: 3px;
+            display: block;
+            margin-left: 2px;
+        }
+
+        input, select { 
+            width: 100%; 
+            padding: 8px 12px; /* Padding input diperkecil */
+            margin-bottom: 12px; /* Jarak bawah diperkecil */
+            border: 1.5px solid #eee; 
+            border-radius: 8px; 
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+
+        input:focus, select:focus { 
+            border-color: #667eea; 
+            background-color: #fff;
+        }
+
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 600;
+            margin-top: 5px;
+            transition: all 0.2s;
+        }
+
+        button:hover { 
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .result-container {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #eef2ff;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .result-value { 
+            font-weight: 600; 
+            color: #333; 
+            font-size: 1.2rem; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>CarPrice <span>Predictor</span></h2>
+        
+        <form action="/predict" method="post">
+            <div class="form-grid">
+                <div>
+                    <label>Tahun</label>
+                    <input type="number" name="year" placeholder="2018" required>
+                </div>
+                <div>
+                    <label>Jarak (KM)</label>
+                    <input type="number" name="km_driven" placeholder="50000" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>Bahan Bakar</label>
+                    <select name="fuel">
+                        <option value="Diesel">Diesel</option>
+                        <option value="Petrol">Petrol</option>
+                        <option value="CNG">CNG</option>
+                        <option value="LPG">LPG</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Transmisi</label>
+                    <select name="transmission">
+                        <option value="Manual">Manual</option>
+                        <option value="Automatic">Automatic</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>Penjual</label>
+                    <select name="seller_type">
+                        <option value="Individual">Individual</option>
+                        <option value="Dealer">Dealer</option>
+                        <option value="Trustmark Dealer">Trustmark</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Pemilik Ke-</label>
+                    <select name="owner">
+                        <option value="First Owner">1 (Pertama)</option>
+                        <option value="Second Owner">2 (Kedua)</option>
+                        <option value="Third Owner">3 (Ketiga)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>BBM (kmpl)</label>
+                    <input type="number" step="0.01" name="mileage" placeholder="18.5" required>
+                </div>
+                <div>
+                    <label>Mesin (CC)</label>
+                    <input type="number" name="engine" placeholder="1200" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>Tenaga (bhp)</label>
+                    <input type="number" step="0.01" name="max_power" placeholder="85.0" required>
+                </div>
+                <div>
+                    <label>Kursi</label>
+                    <input type="number" name="seats" placeholder="5" required>
+                </div>
+            </div>
+
+            <button type="submit">Prediksi Harga</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result-container">
+            <div class="result-title">Hasil Estimasi:</div>
+            <div class="result-value">{{ prediction_text }}</div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
